@@ -1,7 +1,7 @@
 {
-  "name": "stockflow",
+  "name": "logistra",
   "version": "1.0.0",
-  "description": "StockFlow - Warehouse Management System (MERN Stack)",
+  "description": "Logistra - Warehouse Management System (MERN Stack)",
   "private": true,
   "scripts": {
     "dev": "concurrently -n \"SERVER,CLIENT\" -c \"blue,cyan\" \"npm --prefix server run dev\" \"npm --prefix client run dev\"",

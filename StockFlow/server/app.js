@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
@@ -11,6 +12,8 @@ const dashboardRoutes = require('./routes/dashboardRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const userRoutes = require('./routes/userRoutes');
 const shipmentRoutes = require('./routes/shipmentRoutes');
+const locationRoutes = require('./routes/locationRoutes');
+const { UPLOAD_DIR } = require('./middleware/uploadMiddleware');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
@@ -41,7 +44,7 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
-    service: 'StockFlow WMS API',
+    service: 'Logistra WMS API',
     timestamp: new Date().toISOString(),
   });
 });
@@ -55,8 +58,11 @@ app.use('/api/stock', stockRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/uploads', express.static(UPLOAD_DIR));
+
 app.use('/api/users', userRoutes);
 app.use('/api/shipments', shipmentRoutes);
+app.use('/api/locations', locationRoutes);
 
 // Error Handling
 app.use(notFound);

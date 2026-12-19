@@ -15,7 +15,7 @@ const startServer = async () => {
     await connectDB();
 
     const server = app.listen(PORT, () => {
-      console.log(`StockFlow API server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+      console.log(`Logistra API server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
     });
 
     process.on('unhandledRejection', (err) => {
@@ -27,7 +27,7 @@ const startServer = async () => {
       server.close(() => process.exit(0));
     });
   } catch (error) {
-    console.error('Failed to start StockFlow server:', error.message);
+    console.error('Failed to start Logistra server:', error.message);
     process.exit(1);
   }
 };

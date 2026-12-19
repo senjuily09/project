@@ -80,7 +80,7 @@ const Dashboard = () => {
       }
 
       exportToCsv(
-        `stockflow-inventory-${new Date().toISOString().slice(0, 10)}.csv`,
+        `logistra-inventory-${new Date().toISOString().slice(0, 10)}.csv`,
         [
           { label: 'Product Name', key: 'name' },
           { label: 'SKU', key: 'sku' },
@@ -108,21 +108,11 @@ const Dashboard = () => {
     return <LoadingSpinner label="Loading warehouse dashboard..." />;
   }
 
-  const kpis = stats?.kpis || {
-    totalProducts: 0,
-    totalStockUnits: 0,
-    totalCategories: 0,
-    totalSuppliers: 0,
-    lowStockProducts: 0,
-    outOfStockProducts: 0,
-    totalInventoryValue: 0,
-  };
-
+  const kpis = stats?.kpis;
   const movementData = (stats?.stockMovementChart || []).map((d) => ({
     ...d,
     label: d.date.slice(5),
   }));
-
   const categoryData = stats?.categoryDistribution || [];
 
   return (
@@ -153,6 +143,8 @@ const Dashboard = () => {
 
       <ErrorBanner message={error} onRetry={fetchDashboard} />
 
+      {!error && kpis && (
+        <>
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
@@ -324,7 +316,9 @@ const Dashboard = () => {
             </div>
           )}
         </div>
-      </div>
+        </>
+      )}
+    </div>
   );
 };
 

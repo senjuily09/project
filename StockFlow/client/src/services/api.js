@@ -12,7 +12,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('stockflow_token');
+    const token = localStorage.getItem('logistra_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -27,10 +27,10 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       const currentPath = window.location.pathname;
       const isAuthRoute = currentPath === '/login' || currentPath === '/register';
-      localStorage.removeItem('stockflow_token');
-      localStorage.removeItem('stockflow_user');
+      localStorage.removeItem('logistra_token');
+      localStorage.removeItem('logistra_user');
       if (!isAuthRoute) {
-        window.dispatchEvent(new Event('stockflow:unauthorized'));
+        window.dispatchEvent(new Event('logistra:unauthorized'));
       }
     }
     return Promise.reject(error);

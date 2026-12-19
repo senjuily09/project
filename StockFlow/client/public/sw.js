@@ -1,4 +1,4 @@
-const CACHE_NAME = 'stockflow-wms-v1';
+const CACHE_NAME = 'logistra-wms-v1';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

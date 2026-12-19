@@ -61,7 +61,7 @@ const Register = () => {
             <Boxes className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-            Create a StockFlow Account
+            Create a Logistra Account
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             Get started managing warehouse operations

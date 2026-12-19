@@ -5,7 +5,7 @@ const request = require('supertest');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 process.env.NODE_ENV = 'test';
-process.env.JWT_SECRET = 'test_jwt_secret_key_for_stockflow_integration_suite';
+process.env.JWT_SECRET = 'test_jwt_secret_key_for_logistra_integration_suite';
 
 const app = require('../app');
 
@@ -33,14 +33,14 @@ after(async () => {
   }
 });
 
-describe('StockFlow WMS Full-Stack API Integration Tests', () => {
+describe('Logistra WMS Full-Stack API Integration Tests', () => {
   describe('1. Authentication & Role-Based Authorization', () => {
     it('registers the first user as admin', async () => {
       const res = await request(app)
         .post('/api/auth/register')
         .send({
           name: 'Warehouse Admin',
-          email: 'admin@stockflow.test',
+          email: 'admin@logistra.test',
           password: 'Password123!',
         });
 
@@ -57,7 +57,7 @@ describe('StockFlow WMS Full-Stack API Integration Tests', () => {
         .post('/api/auth/register')
         .send({
           name: 'Warehouse Security',
-          email: 'staff@stockflow.test',
+          email: 'staff@logistra.test',
           password: 'Password123!',
           role: 'admin', // Should be ignored to prevent privilege escalation
         });
@@ -73,7 +73,7 @@ describe('StockFlow WMS Full-Stack API Integration Tests', () => {
         .post('/api/auth/register')
         .send({
           name: 'Duplicate User',
-          email: 'admin@stockflow.test',
+          email: 'admin@logistra.test',
           password: 'Password123!',
         });
 
@@ -84,13 +84,13 @@ describe('StockFlow WMS Full-Stack API Integration Tests', () => {
     it('authenticates valid credentials and rejects invalid password', async () => {
       const good = await request(app)
         .post('/api/auth/login')
-        .send({ email: 'admin@stockflow.test', password: 'Password123!' });
+        .send({ email: 'admin@logistra.test', password: 'Password123!' });
       assert.equal(good.status, 200);
       assert.ok(good.body.token);
 
       const bad = await request(app)
         .post('/api/auth/login')
-        .send({ email: 'admin@stockflow.test', password: 'WrongPassword' });
+        .send({ email: 'admin@logistra.test', password: 'WrongPassword' });
       assert.equal(bad.status, 401);
     });
 
@@ -102,7 +102,7 @@ describe('StockFlow WMS Full-Stack API Integration Tests', () => {
         .get('/api/auth/me')
         .set('Authorization', `Bearer ${staffToken}`);
       assert.equal(me.status, 200);
-      assert.equal(me.body.user.email, 'staff@stockflow.test');
+      assert.equal(me.body.user.email, 'staff@logistra.test');
     });
   });
 
@@ -420,14 +420,14 @@ describe('StockFlow WMS Full-Stack API Integration Tests', () => {
     before(async () => {
       const secRes = await request(app).post('/api/auth/register').send({
         name: 'Gate Security',
-        email: 'gate.security@stockflow.test',
+        email: 'gate.security@logistra.test',
         password: 'Password123!',
       });
       secToken = secRes.body.token;
 
       const mgrRes = await request(app).post('/api/auth/register').send({
         name: 'Floor Manager',
-        email: 'floor.manager@stockflow.test',
+        email: 'floor.manager@logistra.test',
         password: 'Password123!',
       });
       mgrToken = mgrRes.body.token;
@@ -455,7 +455,15 @@ describe('StockFlow WMS Full-Stack API Integration Tests', () => {
       handoffProductId = prodRes.body.data._id;
     });
 
-    it('enforces Inbound flow: Security logs vehicle -> Manager completes Stock In', async () => {
+    it('enforces Inbound flow: Security logs vehicle -> Enters Dock -> Manager verifies & allocates location', async () => {
+      // Create a warehouse storage location
+      const locRes = await request(app)
+        .post('/api/locations')
+        .set('Authorization', `Bearer ${mgrToken}`)
+        .send({ code: 'Z-01-R1-B1', name: 'Test Rack', zone: 'Z', capacity: 200 });
+      assert.equal(locRes.status, 201);
+      const testLocationId = locRes.body.data._id;
+
       // Manager cannot log arriving vehicle
       const mgrVehicleAttempt = await request(app)
         .post('/api/shipments/inbound/vehicle')
@@ -463,7 +471,7 @@ describe('StockFlow WMS Full-Stack API Integration Tests', () => {
         .send({ vehicleNumber: 'KA-01-XX-0001', driverName: 'Test' });
       assert.equal(mgrVehicleAttempt.status, 403);
 
-      // Security logs arriving vehicle
+      // Security logs arriving vehicle -> status: at_gate
       const vehicleRes = await request(app)
         .post('/api/shipments/inbound/vehicle')
         .set('Authorization', `Bearer ${secToken}`)
@@ -475,17 +483,33 @@ describe('StockFlow WMS Full-Stack API Integration Tests', () => {
           referenceNumber: 'PO-9001',
         });
       assert.equal(vehicleRes.status, 201);
-      assert.equal(vehicleRes.body.data.status, 'awaiting_stock_in');
+      assert.equal(vehicleRes.body.data.status, 'at_gate');
       inboundId = vehicleRes.body.data._id;
+
+      // Manager cannot Stock In before vehicle enters dock
+      const earlyStockIn = await request(app)
+        .post(`/api/shipments/inbound/${inboundId}/stock-in`)
+        .set('Authorization', `Bearer ${mgrToken}`)
+        .send({ productId: handoffProductId, quantity: 25, locationId: testLocationId });
+      assert.equal(earlyStockIn.status, 400);
+
+      // Security moves vehicle into dock -> status: at_dock
+      const dockRes = await request(app)
+        .post(`/api/shipments/inbound/${inboundId}/dock`)
+        .set('Authorization', `Bearer ${secToken}`)
+        .send({ dockNumber: 'Dock 2' });
+      assert.equal(dockRes.status, 200);
+      assert.equal(dockRes.body.data.status, 'at_dock');
+      assert.equal(dockRes.body.data.dockNumber, 'Dock 2');
 
       // Security cannot perform Stock In
       const secStockInAttempt = await request(app)
         .post(`/api/shipments/inbound/${inboundId}/stock-in`)
         .set('Authorization', `Bearer ${secToken}`)
-        .send({ productId: handoffProductId, quantity: 25 });
+        .send({ productId: handoffProductId, quantity: 25, locationId: testLocationId });
       assert.equal(secStockInAttempt.status, 403);
 
-      // Manager completes Stock In
+      // Manager verifies & completes Stock In with location allocation
       const stockInRes = await request(app)
         .post(`/api/shipments/inbound/${inboundId}/stock-in`)
         .set('Authorization', `Bearer ${mgrToken}`)
@@ -494,9 +518,12 @@ describe('StockFlow WMS Full-Stack API Integration Tests', () => {
           quantity: 25,
           supplierId,
           purchasePrice: 12,
+          locationId: testLocationId,
+          invoiceValidated: true,
         });
       assert.equal(stockInRes.status, 200);
       assert.equal(stockInRes.body.data.status, 'completed');
+      assert.equal(stockInRes.body.data.locationCode, 'Z-01-R1-B1');
       assert.equal(stockInRes.body.data.productId.quantity, 35); // 10 + 25
     });
 

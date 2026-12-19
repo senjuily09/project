@@ -11,6 +11,7 @@ import Dashboard from './pages/Dashboard';
 import Inventory from './pages/Inventory';
 import AddProduct from './pages/AddProduct';
 import EditProduct from './pages/EditProduct';
+import Locations from './pages/Locations';
 import Inbound from './pages/Inbound';
 import Outbound from './pages/Outbound';
 import Categories from './pages/Categories';
@@ -54,6 +55,7 @@ const App = () => {
                   <Route path="/inventory" element={<Inventory />} />
                   <Route path="/inventory/add" element={<AddProduct />} />
                   <Route path="/inventory/edit/:id" element={<EditProduct />} />
+                  <Route path="/locations" element={<Locations />} />
                   <Route path="/categories" element={<Categories />} />
                   <Route path="/suppliers" element={<Suppliers />} />
                   <Route path="/suppliers/:id" element={<SupplierDetails />} />

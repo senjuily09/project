@@ -6,31 +6,31 @@ export const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem('stockflow_user');
+      const saved = localStorage.getItem('logistra_user');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
   });
-  const [token, setToken] = useState(() => localStorage.getItem('stockflow_token'));
-  const [loading, setLoading] = useState(Boolean(localStorage.getItem('stockflow_token')));
+  const [token, setToken] = useState(() => localStorage.getItem('logistra_token'));
+  const [loading, setLoading] = useState(Boolean(localStorage.getItem('logistra_token')));
 
   const clearSession = useCallback(() => {
-    localStorage.removeItem('stockflow_token');
-    localStorage.removeItem('stockflow_user');
+    localStorage.removeItem('logistra_token');
+    localStorage.removeItem('logistra_user');
     setToken(null);
     setUser(null);
   }, []);
 
   const persistSession = useCallback((nextToken, nextUser) => {
-    localStorage.setItem('stockflow_token', nextToken);
-    localStorage.setItem('stockflow_user', JSON.stringify(nextUser));
+    localStorage.setItem('logistra_token', nextToken);
+    localStorage.setItem('logistra_user', JSON.stringify(nextUser));
     setToken(nextToken);
     setUser(nextUser);
   }, []);
 
   const refreshUser = useCallback(async () => {
-    const storedToken = localStorage.getItem('stockflow_token');
+    const storedToken = localStorage.getItem('logistra_token');
     if (!storedToken) {
       setLoading(false);
       return null;
@@ -39,7 +39,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const { data } = await api.get('/auth/me');
       if (data?.user) {
-        localStorage.setItem('stockflow_user', JSON.stringify(data.user));
+        localStorage.setItem('logistra_user', JSON.stringify(data.user));
         setUser(data.user);
         return data.user;
       }
@@ -61,8 +61,8 @@ export const AuthProvider = ({ children }) => {
     const handleUnauthorized = () => {
       clearSession();
     };
-    window.addEventListener('stockflow:unauthorized', handleUnauthorized);
-    return () => window.removeEventListener('stockflow:unauthorized', handleUnauthorized);
+    window.addEventListener('logistra:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('logistra:unauthorized', handleUnauthorized);
   }, [clearSession]);
 
   const login = async (credentials) => {
@@ -78,7 +78,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateUserLocal = (updatedUser) => {
-    localStorage.setItem('stockflow_user', JSON.stringify(updatedUser));
+    localStorage.setItem('logistra_user', JSON.stringify(updatedUser));
     setUser(updatedUser);
   };
 

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Package,
+  MapPin,
   Tags,
   Truck,
   ArrowDownToLine,
@@ -30,6 +31,7 @@ const DashboardLayout = () => {
     : [
         { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
         { to: '/inventory', label: 'Inventory', icon: Package },
+        { to: '/locations', label: 'Locations', icon: MapPin },
         { to: '/inbound', label: 'Inbound (Stock In)', icon: ArrowDownToLine },
         { to: '/outbound', label: 'Outbound (Stock Out)', icon: ArrowUpFromLine },
         { to: '/categories', label: 'Categories', icon: Tags },
@@ -89,7 +91,7 @@ const DashboardLayout = () => {
               <Boxes className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-base font-bold tracking-tight text-white">StockFlow</span>
+              <span className="text-base font-bold tracking-tight text-white">Logistra</span>
               <span className="block text-[10px] font-medium uppercase tracking-widest text-slate-400">
                 Warehouse WMS
               </span>

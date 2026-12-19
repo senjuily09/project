@@ -1,5 +1,41 @@
 const mongoose = require('mongoose');
 
+const uploadedFileSchema = new mongoose.Schema(
+  {
+    originalName: { type: String, default: '' },
+    filename: { type: String, default: '' },
+    mimeType: { type: String, default: '' },
+    size: { type: Number, default: 0 },
+    url: { type: String, default: '' },
+    uploadedAt: { type: Date, default: null },
+  },
+  { _id: false }
+);
+
+const invoiceLineItemSchema = new mongoose.Schema(
+  {
+    sku: { type: String, trim: true, uppercase: true, default: '' },
+    productName: { type: String, trim: true, default: '' },
+    quantity: { type: Number, default: 0 },
+    unitPrice: { type: Number, default: null },
+    referenceNumber: { type: String, trim: true, default: '' },
+  },
+  { _id: false }
+);
+
+const pickLineItemSchema = new mongoose.Schema(
+  {
+    sku: { type: String, trim: true, uppercase: true, default: '' },
+    productName: { type: String, trim: true, default: '' },
+    quantity: { type: Number, default: 0 },
+    reason: { type: String, trim: true, default: '' },
+    referenceNumber: { type: String, trim: true, default: '' },
+    locationCode: { type: String, trim: true, uppercase: true, default: '' },
+    picked: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
 const shipmentSchema = new mongoose.Schema(
   {
     direction: {
@@ -13,13 +49,20 @@ const shipmentSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: {
-        values: ['awaiting_stock_in', 'awaiting_security_check', 'completed'],
+        values: [
+          'at_gate',
+          'at_dock',
+          'awaiting_stock_in',
+          'pick_pending',
+          'awaiting_security_check',
+          'completed',
+        ],
         message: 'Invalid shipment status',
       },
       required: true,
     },
 
-    // Vehicle / Gate Details (entered by Security)
+    // Vehicle / Gate / Dock Details (entered by Security)
     vehicleNumber: {
       type: String,
       trim: true,
@@ -43,7 +86,17 @@ const shipmentSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: '',
-      maxlength: [40, 'Gate / Dock number cannot exceed 40 characters'],
+      maxlength: [40, 'Gate number cannot exceed 40 characters'],
+    },
+    dockNumber: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: [40, 'Dock bay cannot exceed 40 characters'],
+    },
+    dockEnteredAt: {
+      type: Date,
+      default: null,
     },
     securityNotes: {
       type: String,
@@ -61,7 +114,44 @@ const shipmentSchema = new mongoose.Schema(
       default: null,
     },
 
-    // Stock Operation Details (entered by Manager)
+    // Uploaded Supplier Invoice (Inbound)
+    invoiceFile: {
+      type: uploadedFileSchema,
+      default: null,
+    },
+    invoiceItems: {
+      type: [invoiceLineItemSchema],
+      default: [],
+    },
+    invoiceValidated: {
+      type: Boolean,
+      default: false,
+    },
+
+    // Uploaded Outbound Pick-List Excel (Outbound)
+    pickListFile: {
+      type: uploadedFileSchema,
+      default: null,
+    },
+    pickListItems: {
+      type: [pickLineItemSchema],
+      default: [],
+    },
+
+    // Warehouse Location Allocation / Picking
+    locationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Location',
+      default: null,
+    },
+    locationCode: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      default: '',
+    },
+
+    // Stock Operation Details (entered / verified by Manager)
     productId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Product',

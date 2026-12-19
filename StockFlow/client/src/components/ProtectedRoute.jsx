@@ -36,7 +36,7 @@ export const GuestRoute = () => {
   const { isAuthenticated, isSecurity, loading } = useAuth();
 
   if (loading) {
-    return <LoadingSpinner fullScreen label="Loading StockFlow..." />;
+    return <LoadingSpinner fullScreen label="Loading Logistra..." />;
   }
 
   if (isAuthenticated) {

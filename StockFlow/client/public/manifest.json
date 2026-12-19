@@ -1,6 +1,6 @@
 {
-  "name": "StockFlow — Warehouse Management System",
-  "short_name": "StockFlow",
+  "name": "Logistra — Warehouse Management System",
+  "short_name": "Logistra",
   "description": "Role-based warehouse Inbound (Stock In) and Outbound (Stock Out) operations app",
   "start_url": "/",
   "display": "standalone",
