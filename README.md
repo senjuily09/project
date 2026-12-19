@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36597493/README.md)
+[DOCUMENTATION.md](https://github.com/user-attachments/files/36597508/DOCUMENTATION.md)
 # Logistra — Warehouse Management System
 
 **Logistra** is a full-stack **MERN** Warehouse Management System with **PWA** support built for small and medium-sized warehouses. It connects **Admin**, **Manager**, and **Security** roles around real-time inventory tracking, storage locations, supplier invoice validation, Excel pick-list processing, and gate-to-dock-to-dispatch workflows — backed 100% by **MongoDB**.
@@ -12,8 +12,10 @@
 - First registered user becomes **Admin**; subsequent public registrations default to **Security** and can be promoted by an Admin in **Settings**.
 - Each role only sees its permitted screens and actions.
 
-![Logistra Login](docs/screenshots/login.png)
-![Logistra Register](docs/screenshots/register.png)
+
+
+
+
 
 ### 2. Live Warehouse Dashboard
 - Displays real-time MongoDB KPIs: **Total Products**, **Total Stock Units**, **Total Inventory Value**, **Low Stock Alerts**, **Categories**, **Suppliers**, and **Out of Stock Products**.
@@ -21,19 +23,16 @@
 - One-click **Export Inventory CSV** button and live **Low-Stock & Shortage Alerts**.
 - Zero hardcoded fallback values — all data comes directly from `/api/dashboard/stats`.
 
-![Logistra Dashboard](docs/screenshots/dashboard.png)
 
 ### 3. Inventory Management
 - Full product CRUD, unique SKU validation, automatic stock status badges (`In Stock`, `Low Stock`, `Out of Stock`), search, category/supplier/status filters, sorting, and pagination.
 - Static page layout where the header, filters, and pagination remain fixed while the product table scrolls independently.
 
-![Logistra Inventory](docs/screenshots/inventory.png)
 
 ### 4. Warehouse Locations
 - Create and manage warehouse zones, aisles, racks, and bins with capacity tracking, occupancy progress bars, and live per-product stock stored in each location.
 - Safe deletion prevents removing a location while it still stores inventory.
 
-![Logistra Locations](docs/screenshots/locations.png)
 
 ### 5. Inbound (Stock In) Process
 - Multi-stage live workflow: **`1. Gate Entry (at_gate)` → `2. At Dock (at_dock)` → `3. Verified & Putaway (completed)`**.
@@ -41,31 +40,27 @@
 - **Manager** validates received inventory against parsed invoice line items, allocates a warehouse storage location, and confirms **Stock In**.
 - Auto-syncs every 8 seconds across Web and PWA.
 
-![Logistra Inbound Process](docs/screenshots/inbound.png)
 
 #### Security Role View (Restricted Navigation)
 - Security users only see **Inbound (Stock In)**, **Outbound (Stock Out)**, and **Settings** in the sidebar.
 
-![Logistra Security Role View](docs/screenshots/security-inbound.png)
 
 ### 6. Outbound (Stock Out) Process
 - Multi-stage live workflow: **`1. Pick List (pick_pending)` → `2. Picked — Awaiting Security (awaiting_security_check)` → `3. Dispatched (completed)`**.
 - **Manager** uploads an **Outbound Pick-List Excel** (`.xlsx`, `.xls`, `.csv`) and picks each item from its exact warehouse location (atomic deduction from both `Location` and `Product`).
 - **Security** rechecks departing vehicle, driver, gate, and seal details to complete Outbound.
 
-![Logistra Outbound Process](docs/screenshots/outbound.png)
 
 ### 7. Categories & Suppliers
 - Full CRUD with search and safe deletion protection (blocks deleting any category or supplier still linked to products).
 
-![Logistra Categories](docs/screenshots/categories.png)
-![Logistra Suppliers](docs/screenshots/suppliers.png)
+
+
 
 ### 8. Settings & User Role Management
 - Users can update their profile name and password.
 - **Admin** manages user roles (`admin`, `manager`, `security`) and activates/deactivates accounts.
 
-![Logistra Settings and Role Management](docs/screenshots/settings.png)
 
 ---
 
@@ -231,3 +226,4 @@ Code0 assists directly inside VS Code with codebase understanding, API reviews, 
    - *How it helped:* Suggested boundary tests (blocking Stock In before dock entry, location deletion checks) and confirmed no hardcoded dashboard data.
    - *Verified:* `npm test` passed **20/20** tests; `npm run build` produced a clean Vite bundle.
    - *Outcome:* Verified end-to-end stability and 100% live MongoDB data flow.
+
